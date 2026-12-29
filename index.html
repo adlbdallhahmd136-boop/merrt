@@ -910,7 +910,10 @@ addEventListener('pointerup',end);addEventListener('pointercancel',end);
 addEventListener('click',e=>{if(Date.now()-block<350){e.preventDefault();e.stopImmediatePropagation()}},true)})();
 function side(){$('#side').innerHTML=`<div class="card"><h2>People you may know</h2>${['kar','laila','nour'].map(u=>`<div class="row"><span class="who">${av(u)}<span><b>${U[u][0]}</b><small dir="ltr">${U[u][1]}</small></span></span><button class="btn ${followed.has(u)?'ghost':''}" data-follow="${u}">${followed.has(u)?'Following':'Follow'}</button></div>`).join('')}</div>
 <div class="card"><h2>Trending in Egypt</h2>${[['#MyFirstProject','12.4K'],['#SunsetShots','8.1K'],['#MorningRun','5.7K']].map(([a,b])=>`<div><b>${a}</b><small style="display:block;color:var(--mute)">${b} posts</small></div>`).join('')}</div><div class="demo">Demo: people and numbers are examples and reset when you close the page.</div>`}
-function render(){closePicker();drawNav();$('.hd').hidden=view=='profile'||view=='user'||view=='people'||view=='explore'||view=='alerts'||view=='messages'&&!chat;document.body.classList.toggle('inchat',!!chat);$('#main').innerHTML=window.painted=V[view]();side();const l=$('#log');if(l)l.scrollTop=l.scrollHeight}
+function shell(){closePicker();drawNav();$('.hd').hidden=false;const t=NAV.find(x=>x[0]==view);
+$('#main').innerHTML=`<div class="shl" role="status"><svg viewBox="-4 0 34 46"><path pathLength="1" d="M2 42Q8 39 8 31V20C8 7 22 7 22 21C22 27 19 30 21.5 30S22 25 22 21C22 7 37 7 37 21V37" transform="scale(.66) translate(-2 4)"/></svg><b>${t?t[2]:'merrt'}</b><span>${navigator.onLine?'Connecting…':'You are offline. We will reconnect automatically.'}</span></div>`}
+addEventListener('offline',()=>window.booting?shell():toast('You are offline'));addEventListener('online',()=>window.booting&&shell());
+function render(){if(window.booting)return shell();closePicker();drawNav();$('.hd').hidden=view=='profile'||view=='user'||view=='people'||view=='explore'||view=='alerts'||view=='messages'&&!chat;document.body.classList.toggle('inchat',!!chat);$('#main').innerHTML=window.painted=V[view]();side();const l=$('#log');if(l)l.scrollTop=l.scrollHeight}
 function smooth(f){f();if(!calm())$('#main').animate([{opacity:.5},{opacity:1}],160)}
 let uid=null;
 const snap=()=>({view,chat,pid,uid,y:scrollY});
@@ -1327,7 +1330,7 @@ async function load(){
   sb.from('messages').select('*,message_reactions(*),message_reads(*),message_attachments(*)').order('id',{ascending:false}).limit(500),
   sb.from('notifications').select('*').order('id',{ascending:false}).limit(50)].map(q));
  for(const k in U)delete U[k];for(const k in P)delete P[k];
- for(const p of pr){const k=key(p.id);U[k]=[esc(p.name),'@'+esc(p.usernames?.username||''),'#4938e8'];F[k]=F.me;P[k]=p.avatar_url&&esc(p.avatar_url);(window.BIO||={})[k]=p.bio||'';B[k]=p.banner_url&&esc(encodeURI(p.banner_url));
+ for(const p of pr){const k=key(p.id);(window.GN||={})[k]=p.gender;U[k]=[esc(p.name),'@'+esc(p.usernames?.username||''),'#4938e8'];F[k]=F.me;P[k]=p.avatar_url&&esc(p.avatar_url);(window.BIO||={})[k]=p.bio||'';B[k]=p.banner_url&&esc(encodeURI(p.banner_url));
   if(k=='me'){mePic=P.me;banner=p.banner_url&&encodeURI(p.banner_url);bio=p.bio||'';ACC.length=0;ACC.push([...U.me])}}
  flw=fl;followed.clear();FOLLOWERS.length=0;
  for(const f of fl){if(f.follower_id===me)followed.add(f.following_id);if(f.following_id===me)FOLLOWERS.push(f.follower_id)}
@@ -1357,6 +1360,7 @@ async function load(){
  prefs={};np.forEach(p=>prefs[p.type]=p.enabled);
  if(us[0])document.documentElement.dataset.theme=us[0].theme;
  skins={};for(const m of mem)if(m.user_id===me)for(const k in conv)if(conv[k]===m.conversation_id)skins[k]=m.skin;
+ window.peer={};for(const m of mem)if(m.user_id!==me)for(const k in conv)if(conv[k]===m.conversation_id)window.peer[k]=m.skin;
  notes=nt;unread=nt.filter(n=>!n.is_read).length;
  if(ps.length)set('post_views',ps.map(p=>({post_id:p.id,user_id:me})),true);
 }
@@ -1484,7 +1488,7 @@ const field=(n,t,p,a)=>`<input name="${n}" type="${t}" placeholder="${p}" aria-l
 const steps=n=>`<div class="steps" role="img" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M3 9Q27 -3 50 9T97 9"/><path class="f" pathLength="100" d="M3 9Q27 -3 50 9T97 9" ${i<n?'style="stroke-dashoffset:0"':''}/></svg>`).join('')}</div>`;
 const draw=n=>setTimeout(()=>{const p=o.querySelectorAll('.steps .f')[n-1];if(p)p.style.strokeDashoffset=0},250);
 const login=back=>show(`${mk}<h1>Sign in to your account</h1>${field('user','text','Email or username','username')}${field('pass','password','Password','current-password')}<button class="go" name="in">Log in</button><p class="er" role="alert"></p><p class="alt">New to merrt? <button type="button" class="ln" name="new">Create account</button></p>`,back);
-const signup=async()=>{await show(`${mk}${steps(1)}<h1>Create your account</h1>${field('name','text','Name','name')}${field('user','text','Username','username')}<small class="uok" role="status"></small>${field('email','email','Email','email')}${field('pass','password','Password','new-password')}<button class="go" name="up">Next</button><p class="er" role="alert"></p><p class="alt">Already have an account? <button type="button" class="ln" name="old">Log in</button></p>`);draw(1)};
+const signup=async()=>{await show(`${mk}${steps(1)}<h1>Create your account</h1>${field('name','text','Name','name')}${field('user','text','Username','username')}<small class="uok" role="status"></small>${field('email','email','Email','email')}${field('pass','password','Password','new-password')}<select name="g" required aria-label="Gender" style="width:100%;padding:13px;border-radius:12px;font:inherit"><option value="">Gender</option><option value="m">Male</option><option value="f">Female</option></select><button class="go" name="up">Next</button><p class="er" role="alert"></p><p class="alt">Already have an account? <button type="button" class="ln" name="old">Log in</button></p>`);draw(1)};
 let files={},busy=false;
 const photos=async()=>{await show(`${steps(2)}<h1>Make it yours</h1><div class="cv"><label class="bn" data-k="banner">Add a banner<input type="file" accept="image/*" data-k="banner"></label><label class="pf" data-k="avatar" aria-label="Add a profile photo">+<input type="file" accept="image/*" data-k="avatar"></label></div><button class="go" name="save">Next</button><p class="er" role="alert"></p>`);draw(2)};
 async function finish(id){await show(`${steps(3)}<div class="ldr" aria-hidden="true"><svg class="bl" viewBox="-3 -3 152 52" role="img" aria-label="merrt"><path style="--n:0" d="M2 42Q8 39 8 31V20C8 7 22 7 22 21C22 27 19 30 21.500 30S22 25 22 21C22 7 37 7 37 21V37"/><path style="--n:1" d="M47 27H67C67 11 46 11 46 26S61 41 67 34"/><path style="--n:2" d="M77 37V17M77 26Q80 15 91 17"/><path style="--n:3" d="M99 37V17M99 26Q102 15 113 17"/><path style="--n:4" d="M124 7V30Q125 40 137 35M117 17H136"/><circle cx="138" cy="7" r="4.500" style="fill:#38bdf8"/></svg></div><h2 role="status">Getting your space ready…</h2>`);draw(3);await wait(2200);try{await start(id)}catch(x){await login(true);say(x.message)}}
@@ -1507,12 +1511,12 @@ o.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();if(
   if(!data)return say(act=='in'?'Wrong username or password (5 wrong tries lock for 15 minutes)':'Could not create the account. Try another username.');
   localStorage.setItem('merrt-token',data);
   const r=await sb.rpc('app_uid');if(r.error||!r.data)return say(r.error?r.error.message:'Please log in again');
-  if(act=='up'){me=r.data;await photos()}else await finish(r.data);
+  if(act=='up'){me=r.data;sb.from('profiles').update({gender:v.g}).eq('id',me).then(()=>{});await photos()}else await finish(r.data);
  }catch(x){say(x.message||'Something went wrong. Try again.')}finally{busy=false}});
 o.addEventListener('click',e=>{e.stopPropagation();const n=e.target.closest('button')?.name;if(n=='new')signup();if(n=='old')login(true)});
-(async()=>{const s=localStorage.getItem('merrt-token')&&await sb.rpc('app_uid');if(s&&s.data)return;
- await login()})();
-async function start(id){me=id;await load();keepAcc(U.me[1].replace(/^@/,''),localStorage.getItem('merrt-token'));o.remove();render();introDone();endSwitch();beat(true);setInterval(()=>{if(!document.hidden){beat(true);refresh()}},30000);
+(async()=>{if(!localStorage.getItem('merrt-token'))return login();const s=await sb.rpc('app_uid');if(!s.error&&!s.data){localStorage.removeItem('merrt-uid');await login();if(window.booting)location.reload()}})();
+async function start(id){me=id;localStorage.setItem('merrt-uid',localStorage.getItem('merrt-token')+'|'+id);window.booting=1;o.remove();shell();setTimeout(()=>typeof introDone=='function'&&introDone(),300);
+for(;;){if(navigator.onLine)try{await load();break}catch(e){}await new Promise(r=>setTimeout(r,4000))}window.booting=0;keepAcc(U.me[1].replace(/^@/,''),localStorage.getItem('merrt-token'));o.remove();render();introDone();endSwitch();beat(true);setInterval(()=>{if(!document.hidden){beat(true);refresh()}},30000);
  let beatN=0;setInterval(()=>{if(!document.hidden&&(chat||++beatN%3==0))refresh()},6000);}
 
 /* ===== التوثيق والحسابات ===== */
@@ -1895,7 +1899,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>html,body{overscroll-behavi
 .ptr.spin i{animation:ptr .7s linear infinite}@keyframes ptr{to{transform:rotate(1turn)}}
 #etx{width:100%;min-height:130px;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;resize:vertical}</style>`);
 }
-localStorage.getItem('merrt-token')&&sb.rpc('app_uid').then(({data})=>data&&start(data));
+(()=>{const t=localStorage.getItem('merrt-token');if(!t)return;const[k,id]=(localStorage.getItem('merrt-uid')||'').split('|');if(k===t&&id)return start(id);
+const go=()=>sb.rpc('app_uid').then(({data,error})=>data?start(data):error&&setTimeout(go,4000));go()})();
 
 (()=>{
 const T=(a,e)=>L_(a,e), I=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -1978,6 +1983,34 @@ addEventListener('click',e=>{const t=e.target,hit=s=>t.closest?.(s),eat=()=>{e.p
  const k=hit('.stkm');if(k&&!hit('.stkt,dialog.ms')){eat();const url=k.getAttribute('src').replace('#stk',''),d=sheet(`<button type="button" class="row">★ ${T('إضافة للمفضلة','Add to favorites')}</button>`);
   d.querySelector('.row').onclick=()=>save(url).then(()=>{d.close();toast(T('اتضاف للمفضلة','Added'))}).catch(fail)}
 },true);
+(()=>{const hidden=dash;let z,tab,views=null,req=false;
+const box=(n,l)=>`<div class="bx"><small>${l}</small><b>${n}</b></div>`;
+function data(){const m=posts.filter(p=>p.u=='me'),likes=m.reduce((n,p)=>n+p.l+(p.on?1:0),0),com=m.reduce((n,p)=>n+p.c.length,0),v=Object.values(views||{}).reduce((a,b)=>a+b,0);return{m,likes,com,v,f:FOLLOWERS.length}}
+function home(d){const c=d.m.flatMap(p=>p.c).filter(c=>c[0]!='me').sort((a,b)=>(b[2]?.db||0)-(a[2]?.db||0)).slice(0,4),top=[...d.m].sort((a,b)=>b.l+b.c.length-a.l-a.c.length).slice(0,8);
+return`<div class="g3">${box(d.f,T('المشتركين','Followers'))}${box(d.likes,T('اللايكات','Likes'))}${box(views?d.v:'…',T('المشاهدات','Views'))}</div>
+<div class="bx"><small>${T('آخر 4 كومنتات','Latest 4 comments')}</small>${c.map(c=>`<p><strong>${U[c[0]]?.[0]||''}</strong>: ${stkBody(c[1],esc)}</p>`).join('')||`<p>${T('لسه مفيش كومنتات','No comments yet')}</p>`}</div>
+<h3>${T('أعلى البوستات','Top posts')}</h3><div class="rw">${top.map(p=>`<div class="bx"><b>${p.x||T('صورة أو فيديو','Media post')}</b><small>${p.l} ${T('لايك','likes')}، ${p.c.length} ${T('كومنت','comments')}</small></div>`).join('')||T('انشر أول بوست','Publish your first post')}</div>
+<button type="button" data-hc>${T('الكومنتات المخفية','Hidden comments')}</button>`}
+function money(d){const c=[[d.likes,1000,T('لايك','Likes')],[d.f,550,T('متابع','Followers')],[d.v,1000,T('مشاهدة','Views')]],ok=c.every(x=>x[0]>=x[1]);
+return`<h2>${T('شروط الربح','Profit conditions')}</h2>${c.map(([n,g,l])=>`<div class="bx">${l}: ${n} / ${g}<div class="pg"><i style="width:${Math.min(100,n/g*100)}%"></i></div></div>`).join('')}
+<div><button type="button" class="ap ${ok&&!req?'ok':''}" data-ap ${ok&&!req?'':'disabled'}>${req?T('طلبك قيد المراجعة','Request under review'):T('تقديم طلب ربح','Apply to earn')}</button></div>
+<div><button type="button" class="bx" style="width:100%" data-t="more">${T('اعرف أكتر عن الربح والتفاصيل','Learn more about earning')}</button></div>`}
+function stats(d){const a=[...d.m].reverse().slice(-12).map(p=>p.l+p.c.length),max=Math.max(1,...a),pt=a.map((n,i)=>`${10+i*300/Math.max(1,a.length-1)},${110-n/max*95}`).join(' '),df=a.length>1?a.at(-1)-a.at(-2):0,col=df<0?'#e8405f':df>0?'#1f9d55':'#4938e8';
+const g=FOLLOWERS.map(k=>window.GN?.[k]).filter(Boolean),men=g.length?Math.round(g.filter(x=>x=='m').length/g.length*100):0;
+return`<div class="g6">${box(d.f,T('المتابعين','Followers'))}${box(views?d.v:'…',T('المشاهدات','Views'))}${box(d.likes,T('اللايكات','Likes'))}${box(d.com,T('الكومنتات','Comments'))}${box(d.m.length,T('البوستات','Posts'))}${box(d.m.filter(p=>p.vid||p.vids).length,T('الفيديوهات','Videos'))}</div>
+<div class="bx"><small>${T('التفاعل لكل بوست، من الأقدم للأحدث','Engagement per post, oldest to newest')}</small>${a.length>1?`<svg viewBox="0 0 320 120" style="width:100%;direction:ltr" role="img"><polygon points="10,110 ${pt} 310,110" fill="${col}" opacity=".12"/><polyline points="${pt}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/></svg><p style="color:${col}">${df>0?T('طالع','Up'):df<0?T('نازل','Down'):T('ثابت','Steady')} ${df?Math.abs(df):''}</p>`:`<p>${T('محتاج بوستين على الأقل','Needs at least two posts')}</p>`}</div>
+<div class="bx"><small>${T('متابعينك رجال ونساء','Followers by gender')}</small>${g.length?[[T('رجال','Men'),men],[T('نساء','Women'),100-men]].map(([l,n])=>`<p>${l} ${n}%</p><div class="pg"><i style="width:${n}%"></i></div>`).join(''):`<p>${T('لسه مفيش بيانات','No data yet')}</p>`}</div>
+${window.GN?.me?'':`<div class="bx">${T('حدد نوعك','Set your gender')}: <button data-g="m">${T('راجل','Male')}</button><button data-g="f">${T('ست','Female')}</button></div>`}`}
+function draw(){if(!z)return;const d=data(),y=z.querySelector('.dzb')?.scrollTop||0;
+z.innerHTML=`<header><button type="button" data-x0 aria-label="Close">‹</button><strong>${T('لوحة التحكم','Dashboard')}</strong></header><div class="dzb">${tab=='money'?money(d):tab=='stats'?stats(d):tab=='more'?`<h2>${T('تفاصيل الربح','Earning details')}</h2><div class="bx">${T('نظام الأرباح والسياسات هينزل هنا قريب.','Earning system and policies are coming here soon.')}</div>`:home(d)}</div>
+<nav>${[['home','⌂',T('الرئيسية','Home')],['money','＄',T('الربح','Earn')],['stats','◔',T('الإحصائيات','Insights')]].map(x=>`<button type="button" data-t="${x[0]}" class="${x[0]==tab?'on':''}">${x[1]}<br><small>${x[2]}</small></button>`).join('')}</nav>`;z.querySelector('.dzb').scrollTop=y}
+dash=async function(){z?.remove();z=document.createElement('div');z.className='dz';z.dir=T('rtl','ltr');tab='home';views=null;req=false;document.body.append(z);draw();
+z.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const k=b.dataset;
+if('x0'in k){z.remove();z=null}else if(k.t){tab=k.t;draw()}else if('hc'in k){z.remove();z=null;hidden()}
+else if('ap'in k){const{error}=await sb.from('monetization_requests').insert({user_id:me});if(error)return toast(error.message);req=true;draw()}
+else if(k.g){const{error}=await sb.from('profiles').update({gender:k.g}).eq('id',me);if(error)return toast(error.message);(window.GN||={}).me=k.g;draw()}};
+const[v,r]=await Promise.all([sb.rpc('my_views'),sb.from('monetization_requests').select('status')]);views=v.data||{};req=!!r.data?.length;draw()};
+addEventListener('popstate',()=>{z?.remove();z=null})})();
 })();
 })();
 </script>
@@ -2395,13 +2428,16 @@ const K=[
  [34,24,10,P('M3 19Q12 2 31 4Q24 19 3 19z','#7cae54')+P('M6 17L25 8','none')]],
 ['airmail','Airmail',0,'#fffdf8',[30,34,20,P('M3 3h24v28H3z','#fff',"style='stroke-dasharray:1 4;stroke-width:4'")+P('M3 3h24v28H3z','#fff',N)+P('M7 7h16v20H7z','#9fd0ea')+E(18,13,3,3,'#ffd15c',N)+P('M7 27l6-9 4 5 3-3 3 7z','#5a9b6a')],null,
  'border:6px solid transparent;border-radius:12px;background:linear-gradient(#fffdf8,#fffdf8) padding-box,repeating-linear-gradient(-45deg,#d9483b 0 9px,#fffdf8 9px 15px,#2f5d9e 15px 24px,#fffdf8 24px 30px) border-box;box-shadow:0 3px 10px #0002;'],
+['nile','Nile',0,'#0f766e',null,null,'background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;border:0;border-radius:22px 22px 4px 22px;'],
+['neon','Neon',1,'#0b0b18',null,null,'color:#7df9ff;border-color:#7df9ff;animation:nglow 1.6s ease-in-out infinite alternate;'],
+['royal','Royal',1,'#14110a',null,null,'color:#f7e3a1;border-color:#d4af37;background:linear-gradient(110deg,#14110a 40%,#5c4a14 50%,#14110a 60%) 0 0/250% 100%;animation:ngold 3s linear infinite;'],
 ['note','Notebook',0,'#fff',[64,18,9,P('M3 3l58-1-3 4 3 4-3 5-55 1 3-5-3-4z','#f1d27a',N+" opacity='.85'")],null,
  'border:1px solid #c9d3e0;border-radius:4px;padding:14px 16px 12px 26px;background:linear-gradient(90deg,transparent 16px,#ee9a9a 16px 17px,transparent 17px),repeating-linear-gradient(#fff 0 19px,#cfe0f5 19px 20px);box-shadow:0 4px 12px #0002;'],
 ['film','Film',0,'#f4f1ea',null,null,'border-radius:8px;padding:19px 18px;background:repeating-linear-gradient(90deg,transparent 0 5px,#f4f1ea 5px 10px,transparent 10px 15px) 0 4px/100% 6px no-repeat,repeating-linear-gradient(90deg,transparent 0 5px,#f4f1ea 5px 10px,transparent 10px 15px) 0 calc(100% - 4px)/100% 6px no-repeat,linear-gradient(#1d1b1a 0 13px,#f4f1ea 13px calc(100% - 13px),#1d1b1a 0);'],
 ['midnight','Midnight',0,'#17161c',null,null,'color:#f6ead2;border-color:#17161c;border-radius:22px 22px 6px 22px;box-shadow:inset 0 0 0 3px #17161c,inset 0 0 0 4px #cdb88a,0 5px 14px #0003;']];
 const art=(a,bottom)=>{if(!a)return'display:none';const[w,h,line,b,m='']=a;return `content:"";position:absolute;pointer-events:none;width:${w}px;height:${h}px;${bottom?`bottom:-${h-line+2}px;right:10px`:`top:-${line+2}px;left:${w>40?-2:12}px`};background:${S(w,h,b)} 0 0/${w}px ${h}px no-repeat;${m}`};
 const st=document.createElement('style');st.textContent=K.map(([k,,,fill,t,b,x=''])=>{const q=`.sk-${k} .line.me .msg:not(:has(.stkm))`;
-return `${q}{position:relative;overflow:visible;min-width:92px;padding:12px 18px;border:2px solid ${INK};border-radius:20px;background:${fill};color:${INK};margin:${t?t[2]+6:14}px 10px ${b?b[1]-b[2]+4:8}px;${x}}${q}::before{${art(t)}}${q}::after{${art(b,1)}}`}).join('');document.head.append(st);
+return `${q}{position:relative;overflow:visible;min-width:92px;padding:12px 18px;border:2px solid ${INK};border-radius:20px;background:${fill};color:${INK};margin:${t?t[2]+6:14}px 10px ${b?b[1]-b[2]+4:8}px;${x}}${q}::before{${art(t)}}${q}::after{${art(b,1)}}`}).join('');document.head.append(st);st.textContent+=st.textContent.replace(/\.sk-([\w-]+) \.line\.me/g,'.line.tsk-$1');
 const L=[['classic','Classic',0],...K];let target=null,sel='classic',anim=1,page=null;
 const bubble=(k,t)=>`<div class="sk-${k}"><div class="line me"><div class="msg">${t}</div></div></div>`,
 draw=()=>{const y=page.querySelector('.bbg')?.scrollTop||0;page.innerHTML=`<div class="bbt"><button data-bx="no">Cancel</button><b>Bubble style</b><button class="bbs" data-bx="save">Save</button></div>
@@ -2459,5 +2495,25 @@ function run(){wait=0;
  H.forEach(([b,q],i)=>document.querySelectorAll(b||'*').forEach(e=>e.classList.toggle('has_'+i,!!e.querySelector(q))))}
 new MutationObserver(()=>{wait=wait||requestAnimationFrame(run)}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 run()})();
+</script>
+<style>
+@keyframes nglow{from{box-shadow:0 0 3px #7df9ff}to{box-shadow:0 0 16px #7df9ff}}@keyframes ngold{to{background-position:-250% 0}}
+.shl{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.shl svg{width:92px;height:110px;fill:none;stroke:#4938e8;stroke-width:4;stroke-linecap:round}.shl path{stroke-dasharray:1;animation:shd 1.8s ease-in-out infinite alternate}@keyframes shd{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.shl span{opacity:.65;font-size:13px}
+.dz{position:fixed;inset:0;z-index:999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+.dz header,.dz nav{display:flex;align-items:center;gap:10px;padding:12px 16px}.dz header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+.dz nav{border-top:1px solid var(--line);justify-content:space-around;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.dz button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}.dz nav .on{color:#4938e8;font-weight:700}
+.dzb{flex:1;overflow:auto;padding:4px 16px 24px}.dzb>*{max-width:900px;margin:0 auto 12px}
+.bx{border:1px solid var(--line);border-radius:14px;padding:14px}.bx b{display:block;font-size:28px;font-variant-numeric:tabular-nums}.bx small{opacity:.65}
+.g3{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr}.g3>:first-child{grid-row:span 2;display:grid;place-content:center;text-align:center}
+.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g6 b{font-size:22px}
+.rw{display:flex;gap:10px;overflow-x:auto}.rw .bx{flex:0 0 180px;border-top:3px solid #4938e8;overflow-wrap:anywhere}.rw b{font-size:16px}
+.pg{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.pg i{display:block;height:100%;background:#4938e8}
+.dz .ap{display:block;width:100%;padding:14px;border-radius:12px;background:#fff;color:#777;border:1px solid var(--line)}.dz .ap.ok{background:#4938e8;color:#fff}
+</style>
+<script>
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+new MutationObserver(()=>{const p=window.peer?.[chat];if(p&&p!='classic')document.querySelectorAll('#log .line:not(.me):not(.tsk-'+p+')').forEach(l=>l.classList.add('tsk-'+p))}).observe($('#main'),{childList:true,subtree:true});
 </script>
 </body></html>
