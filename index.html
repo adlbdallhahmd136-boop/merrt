@@ -1,54 +1,78 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غرفة تحكم merrt</title>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404</title>
 <style>
-:root{--bg:#eeeffa;--card:#fff;--ink:#17123d;--mute:#6b688c;--line:#dddcf0;--ac:#4938e8;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e0b26;--card:#19153a;--ink:#f0efff;--mute:#a5a1cc;--line:#2e2960;color-scheme:dark}}
-*{box-sizing:border-box;margin:0}body{font:300 15px/1.7 'Readex Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:#17123d;color:#fff;padding:28px max(16px,calc(50% - 480px)) 0}h1{font-size:30px}header p{opacity:.65}
-nav{display:flex;gap:4px;overflow-x:auto;margin-top:20px}nav button{flex:1;min-width:92px;border:0;border-radius:18px 18px 0 0;background:#ffffff12;color:#fff;padding:12px;text-align:start}nav b{display:block;font-size:34px;line-height:1.2}nav .on{background:var(--bg);color:var(--ink)}
-main{max-width:960px;margin:auto;padding:16px;display:grid;gap:14px}
-article,.box{background:var(--card);border-radius:22px;padding:18px;border:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
-.who{display:flex;gap:12px;align-items:center}.av{width:52px;height:52px;border-radius:50%;background:var(--ac) center/cover;color:#fff;display:grid;place-items:center;flex:none}
-small,summary{color:var(--mute)}.v{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;margin-inline-start:4px}
-blockquote{margin:12px 0;padding:12px;border-radius:14px;background:var(--bg)}img,video{max-width:100%;max-height:360px;border-radius:14px;margin-top:8px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:8px 0}dt{color:var(--mute)}
-.st{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}.st b{font-weight:700}
-.act{display:flex;gap:8px;margin-top:14px}button,input{font:500 15px 'Readex Pro',system-ui;color:inherit;cursor:pointer}
-.act button,form button{flex:1;border:0;border-radius:14px;padding:11px;color:#fff;background:#0f8a7a}.act .no{background:#c93661}
-input{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:text}form{display:grid;gap:10px}form button{background:var(--ac)}
-:focus-visible{outline:3px solid #1d9bf0}
-</style></head><body>
-<header><h1>غرفة تحكم merrt</h1><p id="msg">كل اللي مستني قرارك</p><nav id="nav"></nav></header><main id="main"></main>
-<script>
-const KEY='9abddaabd21e411fa4eddb4e0eed09b50508e5785bcdbc4465239e4e34ca35e8';
-const sb=supabase.createClient('https://nmkvlejxpcjgnizvlliw.supabase.co','sb_publishable_nM61_ipORJfUtU7JplP4UA_zMm4TbM-',{global:{fetch:(u,o={})=>{const h=new Headers(o.headers);h.set('x-admin-key',KEY);return fetch(u,{...o,headers:h})}}});
-const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TABS={reports:'البلاغات',verify:'التوثيق',money:'الربح',users:'المستخدمين'};
-const L={name:'الاسم',id:'المعرّف',bio:'البايو',gender:'النوع',created_at:'التاريخ',full_name:'الاسم الكامل',reason:'السبب',username:'اليوزر',status:'الحالة',user_id:'معرّف المستخدم'};
-let D,tab='reports',names={},find='';
-const url=u=>/^https?:/.test(u)?h(u):'';
-const media=u=>/#v$|\.(mp4|webm|mov)/i.test(u)?`<video controls preload="metadata" src="${url(u)}"></video>`:`<img loading="lazy" alt="" src="${url(u)}">`;
-const list=o=>`<dl>${Object.entries(o||{}).filter(([k,v])=>v!==null&&v!==''&&!/_url$|password|token|hash|verified|posts_count|followers|likes|views/.test(k)).map(([k,v])=>`<dt>${L[k]||h(k)}</dt><dd>${h(typeof v=='object'?JSON.stringify(v):v)}</dd>`).join('')}</dl>`;
-function who(u){if(!u)return'<small>الحساب أو المحتوى اتمسح</small>';return`<div class="who"><div class="av" style="background-image:url('${url(u.avatar_url||'').replace(/&#39;/g,'%27')}')">${u.avatar_url?'':h((u.name||'?')[0])}</div><div><b>${h(u.name)}</b>${u.verified?'<span class="v">✓</span>':''}<br><small dir="ltr">@${h(names[u.id]||u.username||'')}</small></div></div>`}
-const stats=u=>u?`<div class="st"><span><b>${u.followers}</b> متابع (المطلوب 550)</span><span><b>${u.likes}</b> لايك (1000)</span><span><b>${u.views}</b> مشاهدة (1000)</span><span><b>${u.posts_count}</b> بوست</span></div>`:'';
-const full=u=>u?`<details><summary>كل بيانات الحساب</summary>${list(u)}${u.banner_url?media(u.banner_url):''}</details>`:'';
-const btn=(k,t,ok,label,no)=>`<button class="${no?'no':''}" data-k="${k}" data-t="${h(t)}" data-ok="${ok}">${label}</button>`;
-const card={
- reports:r=>`<article>${who(r.user)}<p><b>${{post:'بلاغ على بوست أو فيديو',comment:'بلاغ على كومنت',user:'بلاغ على حساب'}[r.t]||h(r.t)}</b> <small>${r.n} بلاغ، آخرهم ${new Date(r.at).toLocaleString('ar-EG')}</small></p>${r.t!='user'?`<blockquote>${h(r.body||'بدون نص')}<br>${(r.media||[]).map(media).join('')}</blockquote>`:''}${full(r.user)}<div class="act">${r.t!='user'?btn('report',r.t+':'+r.key,true,'امسح المحتوى',1):''}${btn('report',r.t+':'+r.key,false,'تجاهل البلاغ')}</div></article>`,
- verify:r=>`<article>${who(r.user)}${list(r.req)}${stats(r.user)}${full(r.user)}<div class="act">${btn('verify',r.key,true,'وافق ووثّق')}${btn('verify',r.key,false,'ارفض',1)}</div></article>`,
- money:r=>`<article>${who(r.user)}${r.group?`<p><b>جروب ${h(r.group)}</b>، ${r.members} عضو</p>`:stats(r.user)}${full(r.user)}<div class="act">${btn(r.group?'gmoney':'money',r.key,true,'وافق على الربح')}${btn(r.group?'gmoney':'money',r.key,false,'ارفض',1)}</div></article>`,
- users:u=>`<article>${who(u)}${stats(u)}${full(u)}<div class="act">${u.verified?btn('badge',u.id,false,'شيل التوثيق',1):btn('badge',u.id,true,'وثّق الحساب')}</div></article>`};
-const items=k=>k=='money'?[...D.money,...D.gmoney]:D[k];
-function draw(){$('#nav').innerHTML=Object.entries(TABS).map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}"><b>${items(k).length}</b>${n}</button>`).join('');
- let a=items(tab);if(tab=='users'&&find)a=a.filter(u=>(u.name+' '+(names[u.id]||'')).toLowerCase().includes(find));
- $('#main').innerHTML=(tab=='users'?`<input id="q" placeholder="دوّر بالاسم أو اليوزر" value="${h(find)}">`:'')+(a.map(card[tab]).join('')||'<div class="box">مفيش حاجة هنا دلوقتي.</div>')}
-async function load(){const{data,error}=await sb.rpc('admin_data');
- if(error)return $('#msg').textContent=/not_admin/.test(error.message)?'المفتاح مش متفعّل، شغّل ملف merrt_admin.sql الأخير':'خطأ: '+error.message;
- D=data;D.users.forEach(u=>names[u.id]=u.username);$('#msg').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG');draw()}
-document.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab){tab=d.tab;return draw()}if(!d.k)return;
- if(d.k=='report'&&d.ok=='true'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط تاني للمسح النهائي';return}
- b.disabled=true;const{error}=await sb.rpc('admin_act',{kind:d.k,target:d.t,ok:d.ok=='true'});if(error){b.disabled=false;return $('#msg').textContent='خطأ: '+error.message}load()};
-document.oninput=e=>{if(e.target.id=='q'){find=e.target.value.toLowerCase();draw();const q=$('#q');q.focus();q.setSelectionRange(9e3,9e3)}};
-setInterval(()=>{if(D&&tab!='users'&&!document.hidden&&!$('details[open]'))load()},30000);load();
-</script></body></html>
+html,body{margin:0;background:#12143A}
+.a{animation:8s linear infinite}
+.s{animation:8s steps(1) infinite}
+.bg{background:#12143A;animation-name:bg}
+.w{transform:translateX(400px);animation-name:walk}
+.hop{transform-origin:0 440px;animation-name:hop}
+.floor{transform:scaleX(.7125);transform-origin:190px 520px;animation-name:floor}
+.leg{transform-origin:-18px 480px;animation-name:l1}
+.leg2{transform-origin:18px 480px;animation-name:l2}
+.eyes{transform-origin:0 428px;animation-name:blink}
+.lit{filter:drop-shadow(0 0 16px #FFB300);animation-name:lit}
+.burn{animation-name:burn}
+.bones{opacity:0;animation-name:bones}
+.spark{opacity:0;animation-name:bones}
+.before{opacity:0;animation-name:before}
+.held{opacity:0;animation-name:held}
+.after{animation-name:after}
+.gone{animation-name:gone}
+.smoke{animation-name:smoke}
+.puff{animation:puff 1.5s ease-out infinite}
+@keyframes walk{0%{transform:translateX(-260px);opacity:1}35%,42%{transform:translateX(470px)}46%{transform:translateX(545px)}48%,52%,56%,60%{transform:translateX(538px)}50%,54%,58%,62%{transform:translateX(552px)}64%,66%{transform:translateX(545px)}72%{transform:translateX(400px)}96%{transform:translateX(400px);opacity:1}100%{transform:translateX(400px);opacity:0}}
+@keyframes floor{0%{transform:scaleX(-1.3)}35%,42%{transform:scaleX(.525)}46%,100%{transform:scaleX(.7125)}}
+@keyframes hop{0%,66%{transform:none}69%{transform:translateY(-110px) rotate(-35deg)}72%,100%{transform:none}}
+@keyframes l1{0%,9%,18%,27%{transform:rotate(30deg)}4.5%,13.5%,22.5%,31.5%{transform:rotate(-30deg)}36%,100%{transform:none}}
+@keyframes l2{0%,9%,18%,27%{transform:rotate(-30deg)}4.5%,13.5%,22.5%,31.5%{transform:rotate(30deg)}36%,100%{transform:none}}
+@keyframes blink{0%,78%,83%,86%,91%,100%{transform:none}80%,88%{transform:scaleY(.1)}}
+@keyframes lit{0%{opacity:0}46%{opacity:1}49%{opacity:0}52%{opacity:1}55%{opacity:0}60%{opacity:1}93%{opacity:0}95%{opacity:1}97%,100%{opacity:0}}
+@keyframes bg{0%{background:#12143A}46%{background:#6B70C9}49%{background:#12143A}52%{background:#6B70C9}55%{background:#12143A}60%{background:#23276B}93%{background:#12143A}95%{background:#23276B}97%,100%{background:#12143A}}
+@keyframes burn{0%{opacity:0}46%{opacity:1}49%{opacity:0}52%{opacity:1}55%{opacity:0}58%{opacity:1}61%{opacity:0}64%,100%{opacity:1}}
+@keyframes bones{0%{opacity:0}46%{opacity:1}49%{opacity:0}52%{opacity:1}55%{opacity:0}58%{opacity:1}61%{opacity:0}64%,100%{opacity:0}}
+@keyframes before{0%{opacity:1}46%,100%{opacity:0}}
+@keyframes after{0%{opacity:0}46%,100%{opacity:1}}
+@keyframes held{0%{opacity:1}66%,100%{opacity:0}}
+@keyframes gone{0%{opacity:0}66%,100%{opacity:1}}
+@keyframes smoke{0%{opacity:0}72%,100%{opacity:1}}
+@keyframes puff{from{opacity:.8;transform:none}to{opacity:0;transform:translateY(-80px)}}
+@media (prefers-reduced-motion:reduce){.a,.s,.puff{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="s bg" style="min-height:100vh;display:flex;align-items:center;overflow:hidden">
+<svg viewBox="0 0 800 600" role="img" aria-label="404" style="display:block;width:100%;height:100vh;overflow:visible" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<path id="n" d="M180 70L80 230H240M190 160V300M325 185a75 115 0 1 0 150 0a75 115 0 1 0-150 0M660 70L560 230H720M670 160V300"/>
+<g id="p"><path d="M72 455C40 455 20 520-70 520" stroke="#FF6B5E" stroke-width="9"/><path d="M100 447h16M100 463h16" stroke="#C9CCF0" stroke-width="6"/><rect x="70" y="438" width="32" height="34" rx="7" fill="#FF6B5E"/></g>
+</defs>
+<path d="M-2000 528H2800" stroke="#3B3F8C" stroke-width="6"/>
+<use href="#n" stroke="#2A2E6E" stroke-width="46"/>
+<use class="s lit" href="#n" stroke="#FFD23F" stroke-width="46"/>
+<g stroke="#FF6B5E" stroke-width="9"><path d="M190 318V520"/><path class="a floor" d="M190 520H590"/></g>
+<g class="s gone" transform="translate(545 0)"><use href="#p"/></g>
+<g class="a w"><g class="a hop">
+<g stroke="#FFD23F" stroke-width="10"><path class="a leg" d="M-18 480V518h14"/><path class="a leg2" d="M18 480V518h14"/></g>
+<path class="s after" stroke="#fff" stroke-width="6" d="M-34 408l-24-32M-12 394l-6-40M14 394l10-40M36 410l26-30"/>
+<circle cy="440" r="48" fill="#7CE0FF"/>
+<circle class="s burn" cy="440" r="48" fill="#08080F" stroke="#565A8A" stroke-width="4"/>
+<path class="s bones" stroke="#fff" stroke-width="6" d="M0 466v18M-24 465h48M-18 477h36"/>
+<g class="a eyes"><circle cx="4" cy="428" r="13" fill="#fff"/><circle cx="33" cy="428" r="13" fill="#fff"/><circle cx="9" cy="429" r="5" fill="#08080F"/><circle cx="29" cy="429" r="5" fill="#08080F"/></g>
+<path class="s before" d="M8 453q11 11 24 0" stroke="#12143A" stroke-width="5"/>
+<ellipse class="s after" cx="20" cy="456" rx="9" ry="7" fill="#FF6B5E"/>
+<g class="s held"><use href="#p"/><path d="M20 468Q52 484 74 458" stroke="#FFD23F" stroke-width="10"/></g>
+<path class="s gone" stroke="#FFD23F" stroke-width="10" d="M40 462q24 10 22 40M-40 462q-24 10-22 40"/>
+<g class="s smoke" fill="#B9BCD8"><circle class="puff" cx="-18" cy="375" r="11"/><circle class="puff" style="animation-delay:-.5s" cx="12" cy="370" r="17"/><circle class="puff" style="animation-delay:-1s" cx="36" cy="382" r="9"/></g>
+</g></g>
+<path d="M669 490V525" stroke="#3B3F8C" stroke-width="12"/>
+<rect x="645" y="420" width="48" height="70" rx="12" fill="#E8E9FF"/>
+<path class="s spark" stroke="#FFF36B" stroke-width="8" d="M638 412l-22-26 20-4-22-34M692 414l32-30-16-8 32-30M702 462l32 4-10 12 42 8M640 500l-26 12 16 6-26 16M560 395l-12-30 20 8-6-36"/>
+</svg>
+</div>
+</body>
+</html>
